@@ -3,7 +3,7 @@
 (function () {
   const D = window.GD, W = window.GW, P = MX.P;
   const KEY = 'gigachads-v1';
-  const DEF = { kraft: 0, aus: 0, drops: 0, rb: 0, pets: [], eq: [], uid: 1, bosses: {}, auto: false, vol: 1, playT: 0, hatched: 0, reps: 0, won: false };
+  const DEF = { kraft: 0, aus: 0, drops: 0, rb: 0, pets: [], eq: [], uid: 1, bosses: {}, auto: false, vol: 1, playT: 0, hatched: 0, reps: 0, won: false, skin: 'std', skins: [] };
   let S = MX.load(KEY, DEF);
   const G = (window.GC = { S, state: 'menu', near: null, fight: null, autoT: 0, saveT: 0 });
   const petMul = () => 1 + S.eq.reduce((a, u) => { const p = S.pets.find((q) => q.u === u); return a + (p ? D.PETS[p.id].m - 1 : 0); }, 0);
@@ -17,7 +17,8 @@
 
   // ---------- Spieler ----------
   let hero = null, pets = [];
-  function buildHero() { if (hero) MX.scene.remove(hero.root); hero = MX.human({ skin: '#f0c090', top: '#1a1a1a', legs: '#2a3a6a', hair: '#2a1a0a' }); hero.root.add(namePlate()); MX.scene.add(hero.root); }
+  const BASE = { skin: '#f0c090', top: '#1a1a1a', legs: '#2a3a6a', hair: '#2a1a0a' }; const look = () => (window.MXA ? MXA.look(BASE, S.skin) : BASE);
+  function buildHero() { if (hero) MX.scene.remove(hero.root); hero = MX.human(look()); hero.root.add(namePlate()); MX.scene.add(hero.root); }
   function namePlate() { const l = MX.label('GIGA CHAD', '#ffd84a', 0.8); l.position.y = 2.7; return l; }
   function growHero() { const f = 1 + Math.min(1.4, Math.log10(S.kraft + 1) * 0.14); const T = hero.P; T.torso.scale.set(0.62 * f, 0.72, 0.36 * (0.8 + f * 0.2)); for (const a of [T.al, T.ar]) { a.scale.set(f, 1, f); a.position.x = Math.sign(a.position.x) * (0.31 + 0.11 * f); } }
   function rebuildPets() { for (const p of pets) MX.scene.remove(p.g); pets = []; S.eq.forEach((u, i) => { const p = S.pets.find((q) => q.u === u); if (!p) return; const g = W.petModel(D.PETS[p.id]); g.position.set(P.x, 0, P.z); pets.push({ g, i }); }); }
@@ -32,7 +33,7 @@
   tb('🐾 Pets', () => openPets()); tb('🔁 Rebirth', () => openRebirth()); const autoB = tb('🤖 Auto: AUS', () => setAuto(!S.auto)); tb('⚙️', () => openMenu());
   function setAuto(v) { S.auto = v; autoB.innerHTML = '🤖 Auto: ' + (v ? 'AN' : 'AUS'); autoB.className = 'mxbtn' + (v ? '' : ' alt'); autoB.style.padding = '7px 11px'; save(); }
   function drawHud() {
-    hud.innerHTML = '💪 Kraft: <b>' + MX.fmt(S.kraft) + '</b><br>❤ Ausdauer: <b>' + MX.fmt(S.aus) + '</b> <small>(' + maxHp() + ' Leben)</small><br>💧 Tropfen: <b>' + MX.fmt(S.drops) + '</b><br>🐾 Pets ×' + petMul().toFixed(1) + (S.rb ? ' · 🔁 ' + S.rb + ' (×' + rbMul().toFixed(1) + ')' : '');
+    hud.innerHTML = '💪 Kraft: <b>' + MX.fmt(S.kraft) + '</b><br>❤ Ausdauer: <b>' + MX.fmt(S.aus) + '</b> <small>(' + maxHp() + ' Leben)</small><br>💧 Tropfen: <b>' + MX.fmt(S.drops) + '</b><br>🐾 Pets ×' + petMul().toFixed(1) + (S.rb ? ' · 🔁 ' + S.rb + ' (×' + rbMul().toFixed(1) + ')' : '') + (window.MXNet && MXNet.near ? '<br><span style="color:#5aff8a">👥 Trainingspartner: +25 %</span>' : '');
   }
 
   // ---------- Interaktion ----------
@@ -44,7 +45,7 @@
     if (it.type === 'boss') return S.bosses[D.BOSSES[it.bi].id] ? '✔ ' + it.n + ' besiegt – nochmal kämpfen: ' + (MX.isTouch ? 'Tippen' : 'E') : it.n + ' – <b>' + (MX.isTouch ? 'Tippen' : 'E') + '</b> = KAMPF';
     if (it.type === 'rebirth') return '🔁 Rebirth-Altar – <b>' + (MX.isTouch ? 'Tippen' : 'E') + '</b>';
   }
-  function gain(it) { const E = D.EQUIP[it.ei]; return Math.max(1, Math.floor(E.base * D.GYMS[it.gi].mul * petMul() * rbMul())); }
+  function gain(it) { const E = D.EQUIP[it.ei]; return Math.max(1, Math.floor(E.base * D.GYMS[it.gi].mul * petMul() * rbMul() * (window.MXNet ? MXNet.bonus() : 1))); }
   function train(it) {
     const r = reqFor(it.gi, it.ei); if (S.kraft < r) { MX.toast('🔒 Dafür brauchst du ' + MX.fmt(r) + ' 💪 Kraft.'); MX.sfx.bad(); return false; }
     const E = D.EQUIP[it.ei], g = gain(it); if (E.t === 'kraft') S.kraft += g; else S.aus += g; S.drops += Math.max(1, Math.floor(g * 0.6)); S.reps++;
@@ -126,11 +127,11 @@
   // ---------- Start ----------
   G.start = () => {
     document.getElementById('menu').style.display = 'none'; G.state = 'play'; MX.vol = S.vol; MX.audio();
-    P.x = 0; P.z = 4; P.y = 0; MX.cam.yaw = Math.PI; buildHero(); growHero(); rebuildPets(); checkGates(); setAuto(!!S.auto);
+    P.x = 0; P.z = 4; P.y = 0; MX.cam.yaw = Math.PI; buildHero(); growHero(); rebuildPets(); checkGates(); setAuto(!!S.auto); if (window.MXNet) MXNet.show(true);
     if (!S.reps) MX.banner('💧 WILLKOMMEN, GIGA CHAD', 'Geh nach vorne ins Pfützen-Gym und trainiere!', 4000);
   };
   G.update = (dt) => {
-    W.updateRain(dt, P); if (W.altarRing) W.altarRing.rotation.y += dt;
+    W.updateRain(dt, P); if (W.altarRing) W.altarRing.rotation.y += dt; if (window.MXNet) MXNet.update(dt, G.state === 'play');
     if (G.state !== 'play') { MX.cam.yaw += dt * 0.05; MX.updateCam({ x: 0, y: 0, z: 30 }, dt); return; }
     S.playT += dt; if (MX.hit('KeyE')) action(); if (MX.hit('KeyF')) setAuto(!S.auto); if (MX.hit('KeyP')) openPets();
     P.speed = 9 + Math.min(10, Math.log10(S.aus + 1) * 1.6);
@@ -143,5 +144,11 @@
     G.saveT += dt; if (G.saveT > 8) { G.saveT = 0; save(); }
     drawHud(); MX.updateCam({ x: P.x, y: P.y, z: P.z }, dt);
   };
+  // ---------- Online + Adventskalender ----------
+  if (window.MXNet) MXNet.setup({ game: 'giga', bonusText: 'wer nah beieinander trainiert, bekommt beide +25 % 💪',
+    self: () => (G.state === 'play' && hero ? { x: P.x, y: P.y, z: P.z, yaw: P.yaw, sp: P.sp, air: !P.ground, pv: hero.punch } : null),
+    look, zone: () => 'welt', info: () => '💪 ' + MX.fmt(S.kraft) + (S.rb ? ' · 🔁' + S.rb : '') });
+  if (window.MXA) { const A = MXA.setup({ key: 'gigachads', title: 'GIGA ADVENT', S, save, coinName: 'Tropfen', coinIcon: '💧', coins: (d) => d * 300 + (d === 6 ? 4000 : d === 20 ? 15000 : 0), getCoins: () => Math.floor(S.drops), addCoins: (n) => { S.drops += n; }, onSkin: () => { if (hero) { buildHero(); growHero(); } }, col: ['#1a1040', '#ffd84a', '#ff3a9a'], deco: ['🎄', '💪', '🦭'] });
+    if (A) { const b = A.button('🎄 Adventskalender'); b.style.cssText = 'background:linear-gradient(135deg,#1a8a4a,#d8202a);color:#fff;box-shadow:0 5px 0 #6a1010;position:relative'; const row = document.querySelector('#menu .row'); if (row) row.appendChild(b); if (window.MXNet) MXNet.addEl(A.button('🎄')); } }
   addEventListener('beforeunload', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 })();

@@ -25,17 +25,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06070f;touch-action:n
   <p>Es regnet seit tausend Jahren. Nur wer stark genug ist, öffnet die Tore der vier Gyms und besiegt den Walross-Imperator. Trainiere, brüte Pets aus, besiege Bosse – und mach Rebirth, um noch stärker zu werden.</p>
   <div class="row"><button id="play">▶ SPIELEN</button></div>
   <small id="saveInfo"></small>
-  <small>Maxi D Studio · Speicherstand nur in diesem Browser · kein Online-Konto</small>
+  <small>Maxi D Studio · 👥 Online mit Freunden oder allen spielen (im Spiel links) · Speicherstand in diesem Browser</small>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="js/mx.js?v=1"></script>
+<script src="js/net.js?v=1"></script>
+<script src="advent-core.js?v=20261202p"></script>
+<script src="js/advent.js?v=1"></script>
 <script src="js/data.js?v=1"></script>
 <script src="js/world.js?v=1"></script>
 <script>
 MX.init({ sky: '#0b0a1c', fog: '#0b0a1c', fogNear: 40, fogFar: 170, hemiTop: '#8a90ff', hemiBot: '#20182a', hemi: 0.8, sun: 0.55, sunCol: '#a0b0ff' });
 GW.build();
 </script>
-<script src="js/game.js?v=2"></script>
+<script src="js/game.js?v=3"></script>
 <script>
 (function () {
   const S = GC.S; document.getElementById('saveInfo').textContent = S.reps ? '💾 Spielstand: ' + MX.fmt(S.kraft) + ' 💪 · ' + S.pets.length + ' Pets · ' + S.rb + ' Rebirths' : '';
