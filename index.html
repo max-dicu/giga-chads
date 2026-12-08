@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>GIGA CHADS – Dunkle Zeit im nassen Universum</title>
+<meta name="description" content="Trainings-Simulator von Maxi D Studio: trainiere Kraft, brüte Pets aus, besiege Bosse, mach Rebirth.">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#06070f;touch-action:none;-webkit-user-select:none;user-select:none;font-family:'Baloo 2',system-ui,Arial,sans-serif}
+#menu{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 30%,rgba(40,20,80,.55),rgba(4,4,12,.9));color:#fff;text-align:center;padding:16px}
+#menu h1{margin:0;font-family:Bangers,Impact,sans-serif;font-size:clamp(44px,9vw,104px);letter-spacing:3px;color:#ffd84a;text-shadow:0 6px 0 #000,0 0 40px rgba(255,200,0,.45);line-height:.95}
+#menu h2{margin:0;font-family:Bangers,Impact,sans-serif;font-size:clamp(20px,3.6vw,36px);letter-spacing:2px;color:#40e0ff;text-shadow:0 3px 0 #000}
+#menu p{max-width:620px;margin:0;color:#c8d0ff;font-size:16px}
+#menu .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#menu button{font:800 22px system-ui,Arial;padding:14px 34px;border-radius:16px;border:0;cursor:pointer;background:linear-gradient(#ffd84a,#e8a020);color:#2a1a00;box-shadow:0 5px 0 #8a5a00}
+#menu small{color:#8a90b8}
+</style>
+</head>
+<body>
+<div id="menu">
+  <h1>GIGA CHADS</h1>
+  <h2>Dunkle Zeit im nassen Universum</h2>
+  <p>Es regnet seit tausend Jahren. Nur wer stark genug ist, öffnet die Tore der vier Gyms und besiegt den Walross-Imperator. Trainiere, brüte Pets aus, besiege Bosse – und mach Rebirth, um noch stärker zu werden.</p>
+  <div class="row"><button id="play">▶ SPIELEN</button></div>
+  <small id="saveInfo"></small>
+  <small>Maxi D Studio · Speicherstand nur in diesem Browser · kein Online-Konto</small>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/mx.js?v=1"></script>
+<script src="js/data.js?v=1"></script>
+<script src="js/world.js?v=1"></script>
+<script>
+MX.init({ sky: '#0b0a1c', fog: '#0b0a1c', fogNear: 40, fogFar: 170, hemiTop: '#8a90ff', hemiBot: '#20182a', hemi: 0.8, sun: 0.55, sunCol: '#a0b0ff' });
+GW.build();
+</script>
+<script src="js/game.js?v=2"></script>
+<script>
+(function () {
+  const S = GC.S; document.getElementById('saveInfo').textContent = S.reps ? '💾 Spielstand: ' + MX.fmt(S.kraft) + ' 💪 · ' + S.pets.length + ' Pets · ' + S.rb + ' Rebirths' : '';
+  if (S.reps) document.getElementById('play').textContent = '▶ WEITERSPIELEN';
+  document.getElementById('play').onclick = () => GC.start();
+  MX.start((dt) => GC.update(dt));
+})();
+</script>
+<script src="feste.js"></script><script>try{FESTE.start({menu:'#menu'})}catch(e){}</script>
+</body>
+</html>
